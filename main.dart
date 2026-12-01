@@ -5,8 +5,13 @@ import 'dart:typed_data';
 import 'package:service_history_report/service_history_report.dart';
 import 'package:web/web.dart' as web;
 
-/// Browser entry point: pick a `data.xlsx` export, build the report in the
-/// page, and download the generated `Service History-*.xlsx`.
+/// Browser entry point: pick a `data.xlsx` export, build the report, and
+/// download the generated `Service History-*.xlsx`.
+///
+/// The heavy conversion runs in a dedicated Web Worker (compiled as
+/// `service_history_worker.dart.js`) so the page stays responsive on large
+/// files. If the worker cannot be started, the report falls back to the main
+/// thread and the UI may freeze briefly.
 void main() {
   final document = web.document;
   final fileInput = document.querySelector('#file') as web.HTMLInputElement;
@@ -28,7 +33,7 @@ Future<void> _generate(
 ) async {
   final file = fileInput.files?.item(0);
   if (file == null) {
-    status.textContent = 'Choose a data.xlsx file first.';
+    status.textContent = 'Choose a data.xlsx export first.';
     return;
   }
 
@@ -38,7 +43,8 @@ Future<void> _generate(
   final stopwatch = Stopwatch()..start();
   try {
     final buffer = (await file.arrayBuffer().toDart).toDart;
-    status.textContent = 'Building the report...';
+    status.textContent =
+        'Building the report (large files may take a moment)...';
 
     final report = await buildServiceHistoryReport(buffer.asUint8List());
     stopwatch.stop();
