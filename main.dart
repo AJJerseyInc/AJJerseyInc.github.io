@@ -15,19 +15,32 @@ import 'package:web/web.dart' as web;
 void main() {
   final document = web.document;
   final fileInput = document.querySelector('#file') as web.HTMLInputElement;
+  final nameInput =
+      document.querySelector('#output-name') as web.HTMLInputElement;
   final button = document.querySelector('#generate') as web.HTMLButtonElement;
   final status = document.querySelector('#status') as web.HTMLElement;
+
+  fileInput.addEventListener(
+    'change',
+    ((web.Event _) {
+      final file = fileInput.files?.item(0);
+      if (file != null && nameInput.value.trim().isEmpty) {
+        nameInput.value = _suggestedName(file.name);
+      }
+    }).toJS,
+  );
 
   button.addEventListener(
     'click',
     ((web.Event _) {
-      unawaited(_generate(fileInput, button, status));
+      unawaited(_generate(fileInput, nameInput, button, status));
     }).toJS,
   );
 }
 
 Future<void> _generate(
   web.HTMLInputElement fileInput,
+  web.HTMLInputElement nameInput,
   web.HTMLButtonElement button,
   web.HTMLElement status,
 ) async {
@@ -37,7 +50,11 @@ Future<void> _generate(
     return;
   }
 
+  final outputName = _normalizeOutputName(nameInput.value);
+  nameInput.value = outputName;
   button.disabled = true;
+  fileInput.disabled = true;
+  nameInput.disabled = true;
   status.textContent = 'Reading ${file.name}...';
 
   final stopwatch = Stopwatch()..start();
@@ -49,18 +66,33 @@ Future<void> _generate(
     final report = await buildServiceHistoryReport(buffer.asUint8List());
     stopwatch.stop();
 
-    final name = serviceHistoryFileName(DateTime.now());
-    _download(report.bytes, name);
+    _download(report.bytes, outputName);
     status.textContent = 'Read ${report.rowsRead} row(s), removed '
         '${report.dealerOwnedRemoved} $dealerOwnedStatus and '
         '${report.cancelledRemoved} cancelled, wrote ${report.rowsWritten} '
-        'row(s) to $name in ${stopwatch.elapsedMilliseconds} ms.';
+        'row(s) to $outputName in ${stopwatch.elapsedMilliseconds} ms.';
   } catch (error) {
     stopwatch.stop();
     status.textContent = 'Could not build the report: $error';
   } finally {
     button.disabled = false;
+    fileInput.disabled = false;
+    nameInput.disabled = false;
   }
+}
+
+String _suggestedName(String inputName) {
+  final base = inputName.replaceFirst(RegExp(r'\.[^.]+$'), '').trim();
+  final safe = base.isEmpty ? 'Service History' : base;
+  return '$safe - Service History.xlsx';
+}
+
+String _normalizeOutputName(String raw) {
+  var name = raw.trim();
+  if (name.isEmpty) name = serviceHistoryFileName(DateTime.now());
+  name = name.replaceAll(RegExp(r'[<>:"/\\|?*\x00-\x1F]'), '_');
+  if (!name.toLowerCase().endsWith('.xlsx')) name = '$name.xlsx';
+  return name;
 }
 
 void _download(List<int> bytes, String fileName) {
