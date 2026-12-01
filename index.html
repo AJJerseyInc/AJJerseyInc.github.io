@@ -1,38 +1,92 @@
 <!DOCTYPE html>
-<html>
-<head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Service History report</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: #f4f6f8;
+        color: #1c1f23;
+      }
+      main {
+        width: min(34rem, calc(100% - 2rem));
+        padding: 2rem;
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 12px 32px rgb(24 39 75 / 12%);
+      }
+      h1 {
+        margin: 0 0 0.5rem;
+        font-size: 1.4rem;
+      }
+      p {
+        line-height: 1.5;
+      }
+      label {
+        display: block;
+        margin: 1.5rem 0 0.4rem;
+        font-weight: 600;
+      }
+      input[type="file"] {
+        width: 100%;
+        padding: 0.6rem;
+        border: 1px solid #c7ced8;
+        border-radius: 8px;
+        background: #fafbfc;
+      }
+      button {
+        margin-top: 1rem;
+        padding: 0.65rem 1.1rem;
+        border: 0;
+        border-radius: 8px;
+        background: #1f6feb;
+        color: #fff;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:disabled {
+        background: #9db8e8;
+        cursor: progress;
+      }
+      #status {
+        min-height: 1.5rem;
+        margin-bottom: 0;
+        font-size: 0.95rem;
+        color: #44505f;
+      }
+      @media (prefers-color-scheme: dark) {
+        body { background: #101418; color: #e8edf3; }
+        main { background: #181e25; box-shadow: none; }
+        input[type="file"] { background: #11161c; border-color: #39424e; }
+        #status { color: #aab6c4; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Service History report</h1>
+      <p>
+        Pick the raw <code>data.xlsx</code> export. The report is generated in
+        your browser; nothing is uploaded.
+      </p>
 
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
+      <label for="file">Work-order export</label>
+      <input id="file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
 
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+      <button id="generate" type="button">Generate report</button>
+      <p id="status" role="status" aria-live="polite"></p>
+    </main>
 
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
-  <base href="/">
-
-  <meta charset="UTF-8">
-  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
-
-  <!-- iOS meta tags & icons -->
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="test_app">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
-
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
-
-  <title>test_app</title>
-  <link rel="manifest" href="manifest.json">
-</head>
-<body>
-  <script src="flutter_bootstrap.js" async></script>
-</body>
+    <script defer src="main.dart.js"></script>
+  </body>
 </html>
