@@ -28,7 +28,7 @@ Future<void> _generate(
 ) async {
   final file = fileInput.files?.item(0);
   if (file == null) {
-    status.textContent = 'Choose a data.xlsx export first.';
+    status.textContent = 'Choose a data.xlsx file first.';
     return;
   }
 
